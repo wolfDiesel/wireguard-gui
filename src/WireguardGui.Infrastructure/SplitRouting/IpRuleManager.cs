@@ -376,7 +376,16 @@ public sealed class IpRuleManager(
         if (!result.IsSuccess)
             return false;
 
-        return result.StandardOutput.Contains("inet6 ", StringComparison.Ordinal);
+        // Link-local fe80::/64 есть у любого WireGuard-интерфейса, даже когда туннель
+        // IPv6 не несёт (AllowedIPs = 0.0.0.0/0). Признак "inet6" принимал такой интерфейс
+        // за IPv6-capable, в таблицу профиля уезжали правила /128 и default dev <iface>,
+        // и AAAA-ответы split-доменов (Twitch, YouTube) уходили в туннель без источника —
+        // то есть в чёрную дыру вместо ответа. Маршрутизируется только IPv6 с глобальным
+        // адресом на интерфейсе.
+        return result.StandardOutput
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Any(static line => line.Contains("inet6 ", StringComparison.Ordinal)
+                && line.Contains("scope global", StringComparison.Ordinal));
     }
 
     private async Task MergeDestinationRulesAsync(

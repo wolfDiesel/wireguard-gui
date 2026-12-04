@@ -135,6 +135,7 @@
   "Progress_Routes_Telegram": "Маршруты Telegram…",
   "Progress_Routes_Twitch": "Маршруты Twitch…",
   "Progress_Routes_Cloudflare": "Маршруты Cloudflare…",
+  "Progress_Routes_CloudFront": "Маршруты CloudFront…",
   "Progress_Resolve_Domain": "Резолв {0}…",
   "Progress_Youtube_Cache": "YouTube/Google: {0} маршрутов из кэша",
   "Progress_Youtube_Download": "Загрузка YouTube/Google (до 30 с)…",

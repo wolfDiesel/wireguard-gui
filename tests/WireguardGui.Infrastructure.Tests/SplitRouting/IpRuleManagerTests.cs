@@ -31,6 +31,49 @@ public class IpRuleManagerTests
     }
 
     [Fact]
+    public async Task SyncDestinationRulesAsync_InterfaceWithLinkLocalIpv6Only_SkipsIpv6Rules()
+    {
+        // WireGuard с AllowedIPs = 0.0.0.0/0 имеет только fe80::/64: правила /128
+        // заворачивали AAAA-ответы split-доменов в туннель без источника — в чёрную дыру.
+        var runner = new TrackingProcessRunner { InterfaceIpv6LinkLocalOnly = true };
+        var manager = new IpRuleManager(runner, NullLogger<IpRuleManager>.Instance);
+        var profile = VpnProfile.Create("p1", BackendKind.Nmcli, "wg0");
+        var table = PolicyRoutingNaming.RoutingTableId(profile.Id).ToString();
+
+        await manager.SyncDestinationRulesAsync(
+            profile,
+            "wg0",
+            ["1.1.1.1/32", "2001:db8::1/128"],
+            replaceAll: true,
+            readdAll: false,
+            new ConcurrentDictionary<string, HashSet<string>>(),
+            CancellationToken.None);
+
+        Assert.Contains(runner.PrivilegedCommands, c => MatchesIp(c, "rule", "add", "pref", "100", "to", "1.1.1.1/32", "lookup", table));
+        Assert.DoesNotContain(runner.PrivilegedCommands, c => c.Arguments is ["-6", "rule", "add", ..]);
+    }
+
+    [Fact]
+    public async Task SyncDestinationRulesAsync_InterfaceWithGlobalIpv6_InstallsIpv6Rules()
+    {
+        var runner = new TrackingProcessRunner();
+        var manager = new IpRuleManager(runner, NullLogger<IpRuleManager>.Instance);
+        var profile = VpnProfile.Create("p1", BackendKind.Nmcli, "wg0");
+        var table = PolicyRoutingNaming.RoutingTableId(profile.Id).ToString();
+
+        await manager.SyncDestinationRulesAsync(
+            profile,
+            "wg0",
+            ["1.1.1.1/32", "2001:db8::1/128"],
+            replaceAll: true,
+            readdAll: false,
+            new ConcurrentDictionary<string, HashSet<string>>(),
+            CancellationToken.None);
+
+        Assert.Contains(runner.PrivilegedCommands, c => MatchesIp(c, "-6", "rule", "add", "pref", "100", "to", "2001:db8::1/128", "lookup", table));
+    }
+
+    [Fact]
     public async Task SyncDestinationRulesAsync_Merge_AddsNewAndRemovesOld()
     {
         var runner = new TrackingProcessRunner();

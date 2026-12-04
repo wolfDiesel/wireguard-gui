@@ -135,6 +135,7 @@
   "Progress_Routes_Telegram": "Telegram ルート…",
   "Progress_Routes_Twitch": "Twitch ルート…",
   "Progress_Routes_Cloudflare": "Cloudflare ルート…",
+  "Progress_Routes_CloudFront": "CloudFront ルート…",
   "Progress_Resolve_Domain": "{0} を解決中…",
   "Progress_Youtube_Cache": "YouTube/Google: キャッシュから {0} 件のルート",
   "Progress_Youtube_Download": "YouTube/Google を読み込み中（最大 30 秒）…",

@@ -135,6 +135,7 @@
   "Progress_Routes_Telegram": "Telegram 路由…",
   "Progress_Routes_Twitch": "Twitch 路由…",
   "Progress_Routes_Cloudflare": "Cloudflare 路由…",
+  "Progress_Routes_CloudFront": "CloudFront 路由…",
   "Progress_Resolve_Domain": "正在解析 {0}…",
   "Progress_Youtube_Cache": "YouTube/Google：缓存中 {0} 条路由",
   "Progress_Youtube_Download": "正在加载 YouTube/Google（最多 30 秒）…",

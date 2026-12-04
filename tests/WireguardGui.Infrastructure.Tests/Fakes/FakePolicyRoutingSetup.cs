@@ -69,6 +69,10 @@ internal sealed class TrackingProcessRunner : IProcessRunner
     public bool IpAvailable { get; init; } = true;
     public bool NftAvailable { get; init; } = true;
     public bool InterfaceIpv6Capable { get; init; } = true;
+
+    /// <summary>Интерфейс умеет IPv6 только link-local (fe80::/64) — типичный WireGuard
+    /// с AllowedIPs = 0.0.0.0/0. Такой интерфейс IPv6 не маршрутизирует.</summary>
+    public bool InterfaceIpv6LinkLocalOnly { get; init; }
     public bool FailRouteFlush { get; init; }
     public string WgInterfaces { get; init; } = "wg0";
     public string AwgInterfaces { get; init; } = "awg0";
@@ -142,9 +146,11 @@ internal sealed class TrackingProcessRunner : IProcessRunner
             string.Equals(arguments[2], "show", StringComparison.Ordinal) &&
             string.Equals(arguments[3], "dev", StringComparison.Ordinal))
         {
-            var output = InterfaceIpv6Capable
-                ? "2: wg0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1420\n    inet6 fe80::1/64 scope link\n"
-                : string.Empty;
+            var output = !InterfaceIpv6Capable
+                ? string.Empty
+                : InterfaceIpv6LinkLocalOnly
+                    ? "2: wg0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1420\n    inet6 fe80::1/64 scope link\n"
+                    : "2: wg0: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1420\n    inet6 fe80::1/64 scope link\n    inet6 2001:db8::7/128 scope global\n";
             return Task.FromResult(new ProcessResult(0, output, string.Empty));
         }
 

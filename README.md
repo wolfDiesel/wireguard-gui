@@ -23,6 +23,8 @@ Desktop WireGuard client for **Linux** with an **Avalonia** UI. Manage VPN profi
   - YouTube / Google (from cached or online IP ranges),
   - Telegram,
   - Cloudflare CDN ranges,
+  - Twitch — curated hosts plus the published Amazon CloudFront prefixes, because Twitch video
+    segments (`*.cloudfront.hls.ttvnw.net`) rotate inside CloudFront,
   - custom domains (DNS resolve → CIDR in `AllowedIPs`).
 - **Apply routes** — scan, write `AllowedIPs` to the config, auto-reconnect in NetworkManager when already connected; progress UI during long scans.
 - **Dynamic DNS routes** — live host routes for Twitch/custom domains via systemd-resolved D-Bus monitor (no pkexec/FIFO).

@@ -29,6 +29,9 @@ public static class DependencyInjection
         services.AddHttpClient<YouTubeSplitRouteSource>(client =>
             client.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<ISplitRouteSource>(sp => sp.GetRequiredService<YouTubeSplitRouteSource>());
+        services.AddHttpClient<CloudFrontSplitRouteSource>(client =>
+            client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<ISplitRouteSource>(sp => sp.GetRequiredService<CloudFrontSplitRouteSource>());
         services.AddSingleton<ISplitRouteBuilder, SplitRouteBuilder>();
         services.AddSingleton<IProcessRunner, ProcessRunner>();
         services.AddSingleton<ISystemCapabilityProbe, SystemCapabilityProbe>();

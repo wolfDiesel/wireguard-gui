@@ -4,6 +4,10 @@ public static class SplitRoutingConstants
 {
     public const string GoogleJsonUrl = "https://www.gstatic.com/ipranges/goog.json";
 
+    /// <summary>Опубликованный AWS список префиксов: фильтруется по service = CLOUDFRONT.
+    /// Twitch отдаёт HLS-сегменты и статику через CloudFront (см. CloudFrontSplitRouteSource).</summary>
+    public const string AwsIpRangesUrl = "https://ip-ranges.amazonaws.com/ip-ranges.json";
+
     public static readonly IReadOnlyList<string> TelegramRoutes =
     [
         "149.154.160.0/20",
@@ -41,14 +45,17 @@ public static class SplitRoutingConstants
         "assets.twitch.tv",
         "pubsub-edge.twitch.tv",
         "jtvnw.twitchcdn.net",
-        "eun1.playlist.ttvnw.net",
-        "eun2.playlist.ttvnw.net",
+        // Playlist-POP'ы (хост сегментов выдаёт usher). Имена сменяемы: актуальное поколение
+        // eu{c|n|w}{11..13} резолвится, прежние eun1/eun2/euw1..4 отвечают NXDOMAIN.
+        "euc11.playlist.ttvnw.net",
+        "euc12.playlist.ttvnw.net",
+        "euc13.playlist.ttvnw.net",
         "eun11.playlist.ttvnw.net",
+        "eun12.playlist.ttvnw.net",
         "eun13.playlist.ttvnw.net",
-        "euw1.playlist.ttvnw.net",
-        "euw2.playlist.ttvnw.net",
-        "euw3.playlist.ttvnw.net",
-        "euw4.playlist.ttvnw.net",
+        "euw11.playlist.ttvnw.net",
+        "euw12.playlist.ttvnw.net",
+        "euw13.playlist.ttvnw.net",
         "*.abs.hls.ttvnw.net",
         "*.j.cloudfront.hls.ttvnw.net",
         "*.live-video.net",

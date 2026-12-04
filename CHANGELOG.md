@@ -2,6 +2,32 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **Twitch fell back to the local, throttled path whenever CloudFront rotated its addresses.** Twitch
+  serves HLS segments, static assets and the usher playlist from Amazon CloudFront
+  (`*.j.cloudfront.hls.ttvnw.net`, `*.abs.hls.ttvnw.net`, `*.live-video.net`, `usher.ttvnw.net`), and
+  CloudFront answers every lookup with a different subset of a PoP's addresses. Split routing learned
+  addresses one by one (systemd-resolved monitor) or from the periodic dig refresh, so a fresh address
+  was still unknown for the first connection: the same segment URL downloaded at **4.9 KB/s direct
+  (`local=192.168.1.50`) versus 1.3 MB/s through the tunnel (`local=10.13.0.7`)** — the player froze
+  with the endless loading spinner until the next attempt, once the monitor had installed the rule.
+  The scan is no longer limited to whatever address the browser already resolved: the new
+  `CloudFrontSplitRouteSource` adds the published AWS CloudFront prefixes (`ip-ranges.json`, service
+  `CLOUDFRONT`, 217 IPv4 + 35 IPv6, cached for a day) whenever the Twitch checkbox is on, so every
+  CloudFront address is routed before the first packet leaves the host.
+- **A link-local IPv6 address made a WireGuard interface look IPv6-capable.**
+  `IsInterfaceIpv6CapableAsync` accepted `fe80::/64`, which every WireGuard interface has even when the
+  tunnel carries IPv4 only (`AllowedIPs = 0.0.0.0/0`). The profile table got `-6 rule … to <AAAA>/128`
+  and `-6 route default dev <iface>` for every AAAA answer of a split domain, and those packets left
+  the tunnel without a usable source address (`ping6` to a rule destination: 100% loss), so
+  Twitch/YouTube tried IPv6 first and stalled. Only a global-scope address counts now.
+- **Dead Twitch playlist POPs in the curated seed list.** `eun1`, `eun2` and `euw1`–`euw4` answer
+  NXDOMAIN (6 of 16 seeds resolved nothing), while the POP usher actually hands out is `euc11`. The
+  seeds now carry the resolving generation `eu{c|n|w}{11,12,13}`.
+
 ## [1.5.4] - 2026-11-16
 
 ### Fixed

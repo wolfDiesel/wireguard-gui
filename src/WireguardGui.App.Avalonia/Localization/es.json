@@ -135,6 +135,7 @@
   "Progress_Routes_Telegram": "Rutas Telegram…",
   "Progress_Routes_Twitch": "Rutas Twitch…",
   "Progress_Routes_Cloudflare": "Rutas Cloudflare…",
+  "Progress_Routes_CloudFront": "Rutas CloudFront…",
   "Progress_Resolve_Domain": "Resolviendo {0}…",
   "Progress_Youtube_Cache": "YouTube/Google: {0} rutas desde caché",
   "Progress_Youtube_Download": "Cargando YouTube/Google (hasta 30 s)…",
